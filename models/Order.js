@@ -11,6 +11,7 @@ const orderItemSchema = new mongoose.Schema({
 
 const orderSchema = new mongoose.Schema({
   orderNumber: { type: String, required: true, unique: true },
+  checkoutId: { type: String, unique: true, sparse: true },
   customerName: { type: String, trim: true, maxlength: 120 },
   phone: { type: String, trim: true, maxlength: 40 },
   email: { type: String, trim: true, maxlength: 160 },
@@ -20,6 +21,8 @@ const orderSchema = new mongoose.Schema({
   deliveryTime: { type: String, trim: true, maxlength: 160 },
   items: { type: [orderItemSchema], default: [] },
   subtotal: { type: Number, required: true, min: 0 },
+  taxPercent: { type: Number, min: 0 },
+  taxAmount: { type: Number, min: 0 },
   deliveryFee: { type: Number, required: true, min: 0, default: 0 },
   total: { type: Number, required: true, min: 0 },
   status: {

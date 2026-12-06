@@ -39,12 +39,66 @@
   const pair=(parent,title,value)=>{const dt=el('dt',title),dd=el('dd',value??'—');parent.append(dt,dd);};
   function openDrawer(){lastFocus=document.activeElement;$('drawer-overlay').hidden=false;$('detail-drawer').classList.add('open');$('detail-drawer').setAttribute('aria-hidden','false');document.body.style.overflow='hidden';$('drawer-close').focus();}
   function closeDrawer(){$('drawer-overlay').hidden=true;$('detail-drawer').classList.remove('open');$('detail-drawer').setAttribute('aria-hidden','true');document.body.style.overflow='';lastFocus?.focus();}
-  function openOrder(order){activeOrder=order;const area=$('drawer-content');area.replaceChildren();$('drawer-actions').replaceChildren();$('drawer-title').textContent=order.orderNumber||'Order';const dl=el('dl','','detail-list');for(const [k,v] of [['Customer',order.customerName],['Phone',order.phone],['Placed',dateTime(order.createdAt)],['Delivery area',order.deliveryArea],['Street / location',order.address],['Notes',order.notes],['Delivery time',order.deliveryTime]])pair(dl,k,v);area.append(dl,el('h3','Items'));for(const item of order.items||[]){const line=el('div',null,'order-line');line.append(el('span',`${item.name} × ${item.quantity} ${item.unit||''}`),el('strong',money(item.lineTotal??item.quantity*item.price)));area.append(line);}const totals=el('dl','','detail-list');pair(totals,'Subtotal',money(order.subtotal));pair(totals,'Delivery',money(order.deliveryFee));pair(totals,'TOTAL',money(order.total));area.append(totals);
+  function orderTotals(order) {
+    const totals = [['Subtotal', order.subtotal]];
+    if (order.taxPercent != null) totals.push([`Tax (${order.taxPercent}%)`, order.taxAmount]);
+    totals.push(['Delivery', order.deliveryFee], ['Total', order.total]);
+    return totals;
+  }
+  function openOrder(order){activeOrder=order;const area=$('drawer-content');area.replaceChildren();$('drawer-actions').replaceChildren();$('drawer-title').textContent=order.orderNumber||'Order';const dl=el('dl','','detail-list');for(const [k,v] of [['Customer',order.customerName],['Phone',order.phone],['Placed',dateTime(order.createdAt)],['Delivery area',order.deliveryArea],['Street / location',order.address],['Notes',order.notes],['Delivery time',order.deliveryTime]])pair(dl,k,v);area.append(dl,el('h3','Items'));for(const item of order.items||[]){const line=el('div',null,'order-line');line.append(el('span',`${item.name} × ${item.quantity} ${item.unit||''}`),el('strong',money(item.lineTotal??item.quantity*item.price)));area.append(line);}const totals=el('dl','','detail-list');for(const [label,value] of orderTotals(order))pair(totals,label,money(value));area.append(totals);
     const statusLabel=el('label','Order status');const status=el('select');for(const key of ['pending','confirmed','preparing','out_for_delivery','delivered','cancelled']){const opt=el('option',key.replace(/_/g,' '));opt.value=key;opt.selected=order.status===key;status.append(opt);}statusLabel.append(status);area.append(statusLabel);
     const paymentLabel=el('label','Payment status');const payment=el('select');for(const key of ['unpaid','paid']){const opt=el('option',key);opt.value=key;opt.selected=order.paymentStatus===key;payment.append(opt);}paymentLabel.append(payment);area.append(paymentLabel);
     const save=button('Save changes',async()=>{save.disabled=true;try{const updated=await api('/orders/'+encodeURIComponent(order._id),{method:'PATCH',body:JSON.stringify({status:status.value,paymentStatus:payment.value})});notice('Order updated.');closeDrawer();await Promise.all([loadOrders(),summary()]);}catch(e){notice(e.message,true);}finally{save.disabled=false;}},'primary-btn');
     $('drawer-actions').append(save,button('Reply on WhatsApp',()=>whatsapp(order.phone,`Hello, your order ${order.orderNumber||order._id} is ${status.value.replace(/_/g,' ')}, total ${money(order.total)}. Thank you for shopping with Somafish.`)),button('Print slip',()=>printSlip(order)));openDrawer();}
-  function printSlip(o){const root=$('print-area');root.replaceChildren();root.append(el('h1','Somafish · Delivery slip'),el('p',`Order: ${o.orderNumber||o._id}`),el('p',`Date: ${dateTime(o.createdAt)}`),el('p',`Customer: ${o.customerName||''}`),el('p',`Phone: ${o.phone||''}`),el('p',`Delivery: ${[o.deliveryArea,o.address].filter(Boolean).join(', ')}`),el('p',`Notes: ${o.notes||'None'}`));const t=el('table'),head=el('tr');for(const h of ['Item','Quantity','Price','Line total'])head.append(el('th',h));t.append(head);for(const item of o.items||[]){const tr=el('tr');for(const s of [item.name,item.quantity+' '+(item.unit||''),money(item.price),money(item.lineTotal??item.price*item.quantity)])tr.append(el('td',s));t.append(tr);}root.append(t,el('h3',`Subtotal ${money(o.subtotal)} · Delivery ${money(o.deliveryFee)} · TOTAL ${money(o.total)}`));window.print();}
+  async function printSlip(order) {
+    const receipt = $('print-area');
+    const header = el('header', null, 'receipt-header');
+    const logo = el('img', null, 'receipt-logo-mark');
+    logo.src = '/img/logo%20(3).png';
+    logo.alt = '';
+    logo.width = 76;
+    logo.height = 76;
+    const brand = el('div', null, 'receipt-logo');
+    brand.append(logo, el('span', 'Somafish'));
+    header.append(brand, el('h1', 'Order Receipt'));
+
+    const details = el('dl', null, 'receipt-details');
+    for (const [label, value] of [
+      ['Order reference', order.orderNumber || order._id],
+      ['Order date', dateTime(order.createdAt)],
+      ['Customer', order.customerName],
+      ['Contact phone', order.phone],
+      ['Delivery address', [order.deliveryArea, order.address].filter(Boolean).join(', ')],
+      ['Payment status', order.paymentStatus === 'paid' ? 'Paid' : 'Unpaid'],
+      ['Notes', order.notes]
+    ]) {
+      if (label === 'Notes' && !value) continue;
+      details.append(el('dt', label), el('dd', value || '?'));
+    }
+
+    const table = el('table', null, 'receipt-items');
+    const headings = table.createTHead().insertRow();
+    for (const label of ['Item', 'Quantity', 'Unit price', 'Amount']) {
+      const cell = el('th', label);
+      cell.scope = 'col';
+      headings.append(cell);
+    }
+    const items = table.createTBody();
+    for (const item of order.items || []) {
+      const row = items.insertRow();
+      row.append(el('td', item.name), el('td', [item.quantity, item.unit].filter(Boolean).join(' ')),
+        el('td', money(item.price)), el('td', money(item.lineTotal ?? item.quantity * item.price)));
+    }
+
+    const totals = el('dl', null, 'receipt-totals');
+    for (const [label, value] of orderTotals(order)) {
+      totals.append(el('dt', label), el('dd', money(value)));
+    }
+    const footer = el('footer', 'Thank you for your order!', 'receipt-footer');
+    receipt.replaceChildren(header, details, table, totals, footer);
+    await logo.decode().catch(() => logo.remove());
+    window.print();
+  }
   const photo=(src,alt)=>{const img=el('img');img.alt=alt||'Product';if(src && /^\/(?!\/)[\w\-./%]+$/.test(src))img.src=src;else img.alt='No product image';return img;};
   async function loadProducts(){state('products-state','Loading products...');$('products-body').replaceChildren();try{const data=await api('/products');products=data.items||[];state('products-state',products.length?`${products.length} product(s)`:'No products yet. Add your first product.');for(const p of products){const r=el('tr');const pic=el('td');pic.append(photo(p.image,p.name));r.append(pic);cell(r,p.name);cell(r,p.category);const priceCell=el('td'),input=el('input');input.type='number';input.min='0';input.max='100000';input.step='.01';input.value=p.price;input.setAttribute('aria-label','Price for '+p.name);input.addEventListener('change',async()=>{const price=Number(input.value);if(!Number.isFinite(price)||price<0){notice('Invalid price',true);input.value=p.price;return;}input.disabled=true;try{await api('/products/'+p._id,{method:'PATCH',body:JSON.stringify({price})});p.price=price;notice('Price saved.');}catch(e){input.value=p.price;notice(e.message,true);}finally{input.disabled=false;}});priceCell.append(input);r.append(priceCell);cell(r,p.unit);const stockCell=el('td'),stock=el('input');stock.type='checkbox';stock.checked=!!p.inStock;stock.setAttribute('aria-label','In stock: '+p.name);stock.addEventListener('change',async()=>{stock.disabled=true;try{await api('/products/'+p._id,{method:'PATCH',body:JSON.stringify({inStock:stock.checked})});p.inStock=stock.checked;notice('Stock status saved.');}catch(e){stock.checked=!stock.checked;notice(e.message,true);}finally{stock.disabled=false;}});stockCell.append(stock);r.append(stockCell);const actions=el('td');actions.append(button('Edit',()=>editProduct(p)),document.createTextNode(' '),button('Delete',()=>deleteProduct(p),'outline-btn danger-btn'));r.append(actions);$('products-body').append(r);}}catch(e){state('products-state','Error: '+e.message);}}
   function editProduct(p=null){const f=$('product-form');f.reset();f.elements.id.value=p?._id||'';for(const key of ['name','category','price','unit','description'])f.elements[key].value=p?.[key]??(key==='unit'?'kg':'');f.elements.inStock.checked=p?.inStock??true;$('product-form-title').textContent=p?'Edit product':'Add product';$('product-form-error').hidden=true;$('product-dialog').showModal();}

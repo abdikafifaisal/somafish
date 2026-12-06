@@ -111,5 +111,4 @@
   }
   updateBadge();
   window.addEventListener('storage', updateBadge);
-  cartButton?.addEventListener('click', () => { window.location.href = 'shop1.html'; });
 })();

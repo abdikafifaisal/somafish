@@ -10,6 +10,7 @@
   <link href="https://fonts.googleapis.com/css2?family=Kaushan+Script&family=Poppins:wght@400;500&display=swap" rel="stylesheet">
   <link rel="stylesheet" href="style.css">
   
+  <link rel="stylesheet" href="store-header.css">
 </head>
 <body class="about-page">
   <!-- Small information bar -->
@@ -21,29 +22,24 @@
   </div>
 
   <!-- Page navigation: checkbox supplies a working mobile menu without JavaScript -->
-  <header class="about-header">
-    <div class="about-header__inner">
-      <a href="index.html" class="about-logo" aria-label="Somafish home">Somafish</a>
-      <input type="checkbox" id="mobile-menu" class="menu-checkbox" aria-label="Show navigation menu">
-      <label for="mobile-menu" class="menu-toggle" aria-hidden="true"><span></span><span></span><span></span></label>
-      <nav class="about-nav" aria-label="Main navigation">
+  <header class="store-header">
+  <div class="store-header-inner">
+    <a href="index.html" class="store-brand" aria-label="Somafish home"><img src="/img/logo%20(3).png" width="42" height="42" alt=""><span>Somafish</span></a>
+    <input type="checkbox" id="mobile-menu" class="store-menu-checkbox" aria-label="Show navigation menu" aria-controls="store-navigation">
+    <label for="mobile-menu" class="store-menu-toggle" aria-hidden="true"><span></span><span></span><span></span></label>
+    <nav class="store-nav" id="store-navigation" aria-label="Main navigation">
         <a href="index.html">Home</a>
         <a href="about.html" aria-current="page">About Us</a>
         <a href="shop2.html">Shop</a>
         <a href="index.html#business-title">Wholesale</a>
-        
-        <a href="#contact">Contact Us</a>
-      </nav>
-      <div class="header-actions">
-        <a href="index.html#business-title" class="header-action" aria-label="Explore seafood and shop">
-          <svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="11" cy="11" r="6.5"/><path d="m16 16 5 5"/></svg>
-        </a>
-        <a href="index.html#business-title" class="header-action" aria-label="Explore Somafish products">
-          <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 8h16l-1.3 12H5.3L4 8Z"/><path d="M9 9V6a3 3 0 0 1 6 0v3"/></svg>
-        </a>
-      </div>
+        <a href="contact.html">Contact Us</a>
+    </nav>
+    <div class="store-nav-actions">
+      <a href="shop2.html#sf-search-input" class="store-nav-action" aria-label="Search seafood"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="11" cy="11" r="6.5"/><path d="m16 16 5 5"/></svg></a>
+      <a href="shop2.html#basket" class="store-nav-action" aria-label="Open basket"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 8h16l-1.3 12H5.3L4 8Z"/><path d="M9 9V6a3 3 0 0 1 6 0v3"/></svg></a>
     </div>
-  </header>
+  </div>
+</header>
 
   <main>
     <div class="about-container">
@@ -83,21 +79,75 @@
   </main>
 
   <footer class="site-footer" id="contact">
-    <div class="site-footer__main">
-      <div class="site-footer__brand">
-        <a href="index.html" class="site-footer__logo">Somafish</a>
-        <p class="site-footer__tagline">If it swims, we have it.</p>
-        <address class="site-footer__contact">
-          <p class="site-footer__address">Mogadishu, Somalia</p>
-          <ul class="contact-list"><li><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="M12 7v5l3 2"/></svg><span>Monday to Friday, 8:00 AM to 6:00 PM</span></li></ul>
-        </address>
-      </div>
-      <nav class="footer-col" aria-labelledby="footer-shop-about"><h2 class="footer-col__title" id="footer-shop-about">Shop</h2><ul class="footer-col__list"><li><a href="index.html">Home</a></li><li><a href="index.html#business-title">Seafood</a></li></ul></nav>
-      <nav class="footer-col" aria-labelledby="footer-trade-about"><h2 class="footer-col__title" id="footer-trade-about">Trade</h2><ul class="footer-col__list"><li><a href="index.html#business-title">Wholesale</a></li><li><a href="index.html#business-title">Export</a></li></ul></nav>
-      <nav class="footer-col" aria-labelledby="footer-help-about"><h2 class="footer-col__title" id="footer-help-about">Help</h2><ul class="footer-col__list"><li><a href="about.html">About us</a></li><li><a href="index.html">Delivery information</a></li></ul></nav>
+  <div class="site-footer__main">
+
+    <div class="site-footer__brand">
+      <a class="site-footer__logo" href="/">Somafish</a>
+      <p class="site-footer__tagline">If it swims, we have it.</p>
+
+      <address class="site-footer__contact">
+        <p class="site-footer__address">Digfeer Road, Mogadishu, Somalia</p>
+        <ul class="contact-list">
+          <li>
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 4h4l2 5-2.5 1.5a11 11 0 0 0 5 5L15 13l5 2v4a2 2 0 0 1-2 2A16 16 0 0 1 3 6a2 2 0 0 1 2-2z"/></svg>
+            <a href="tel:+252906145985">+252 906 145 985</a>
+          </li>
+          <li>
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 4h4l2 5-2.5 1.5a11 11 0 0 0 5 5L15 13l5 2v4a2 2 0 0 1-2 2A16 16 0 0 1 3 6a2 2 0 0 1 2-2z"/></svg>
+            <a href="tel:+252907602327">+252 907 602 327</a>
+          </li>
+          <li>
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M21 12a8 8 0 0 1-11.8 7L4 20l1.2-4.6A8 8 0 1 1 21 12z"/></svg>
+            <a href="https://wa.me/252906145985">WhatsApp</a>
+          </li>
+          <li>
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3" y="5" width="18" height="14" rx="2"/><path d="M3 7l9 6 9-6"/></svg>
+            <a href="mailto:info@somafish.com">info@somafish.com</a>
+          </li>
+          <li>
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="M12 7v5l3 2"/></svg>
+            <span>Mon to Sat, 08:00 to 20:00 EAT</span>
+          </li>
+        </ul>
+      </address>
     </div>
-    <div class="site-footer__bottom"><p class="site-footer__copyright">&copy; 2026 Somafish</p><p class="site-footer__payment">Secure payment · cards and mobile money</p></div>
-    <p class="photo-credit">Hero photograph: <a href="https://commons.wikimedia.org/wiki/File:Fresh_Fish_Varieties_on_Ice.jpg" rel="noopener noreferrer">Fresh Fish Varieties on Ice, Wikimedia Commons</a>. Replace with your own seafood photo when available.</p>
-  </footer>
+
+    <nav class="footer-col" aria-labelledby="footer-shop">
+      <h2 class="footer-col__title" id="footer-shop">Shop</h2>
+      <ul class="footer-col__list">
+        <li><a href="/products">All products</a></li>
+        <li><a href="/prawns">Prawns</a></li>
+        <li><a href="/fish">Fish</a></li>
+        <li><a href="/shellfish">Shellfish</a></li>
+        <li><a href="/fillets">Fillets</a></li>
+      </ul>
+    </nav>
+
+    <nav class="footer-col" aria-labelledby="footer-trade">
+      <h2 class="footer-col__title" id="footer-trade">Trade</h2>
+      <ul class="footer-col__list">
+        <li><a href="/wholesale">Wholesale</a></li>
+        <li><a href="/export">Export</a></li>
+      </ul>
+    </nav>
+
+    <nav class="footer-col" aria-labelledby="footer-help">
+      <h2 class="footer-col__title" id="footer-help">Help</h2>
+      <ul class="footer-col__list">
+        <li><a href="/delivery">Delivery</a></li>
+        <li><a href="/returns">Returns</a></li>
+        <li><a href="about.html">About us</a></li>
+        <li><a href="contact.html">Contact us</a></li>
+        <li><a href="/account">My account</a></li>
+      </ul>
+    </nav>
+
+  </div>
+
+  <div class="site-footer__bottom">
+    <p class="site-footer__copyright">&copy; 2026 Somafish</p>
+    <p class="site-footer__payment">Secure payment &middot; cards and mobile money</p>
+  </div>
+</footer>
 </body>
 </html>

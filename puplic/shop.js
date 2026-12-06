@@ -34,6 +34,7 @@ const drawer = $('#sf-cart-drawer');
 const overlay = $('#sf-cart-overlay');
 const cartItems = $('#sf-cart-items');
 const checkoutButton = $('#sf-checkout');
+const checkoutForm = $('#sf-cart-footer');
 const checkoutStatus = $('#sf-checkout-status');
 let checkoutPending = false;
 let checkoutAttempt;
@@ -45,7 +46,9 @@ function saveCart() {
   catch { /* Shop still works if browser storage is blocked. */ }
 }
 function cartQuantity() { return Object.values(cart).reduce((total, quantity) => total + quantity, 0); }
-function cartSubtotal() { return products.reduce((total, product) => total + (cart[product.id] || 0) * product.price, 0); }
+function cartSubtotalCents() {
+  return products.reduce((total, product) => total + (cart[product.id] || 0) * Math.round(product.price * 100), 0);
+}
 
 /* Categories are derived from the products array, including newly added ones.
    Counts reflect the current search term (but not the active category). */
@@ -80,7 +83,7 @@ function renderProducts() {
   showing.textContent = `Showing ${filtered.length} item${filtered.length === 1 ? '' : 's'}`;
   productGrid.innerHTML = filtered.length ? filtered.map(product => `
     <article class="sf-product-card" data-product-id="${escapeHTML(product.id)}">
-      ${product.image ? `<div class="sf-product-photo"><img src="${escapeHTML(product.image)}" alt="${escapeHTML(product.name)}" loading="lazy"></div>` : ''}
+      ${product.image ? `<div class="sf-product-photo"><img src="${escapeHTML(product.image)}" alt="${escapeHTML(product.name)}" loading="lazy" decoding="async"></div>` : ''}
       <div class="sf-product-content">
         <p class="sf-product-category">${escapeHTML(product.category)}</p>
         <h3>${escapeHTML(product.name)}</h3>
@@ -144,7 +147,7 @@ function updateCart() {
   const selected = products.filter(product => cart[product.id]);
   cartItems.innerHTML = selected.length ? selected.map(product => `
     <div class="sf-cart-line">
-      ${product.image ? `<img src="${escapeHTML(product.image)}" alt="${escapeHTML(product.name)}" loading="lazy">` : '<span aria-hidden="true"></span>'}
+      ${product.image ? `<img src="${escapeHTML(product.image)}" alt="${escapeHTML(product.name)}" loading="lazy" decoding="async">` : '<span aria-hidden="true"></span>'}
       <div class="sf-cart-line-details">
         <strong>${escapeHTML(product.name)}</strong>
         <span>${formatMoney(product.price)} / ${escapeHTML(product.unit)}</span>
@@ -157,11 +160,14 @@ function updateCart() {
       </div>
       <strong class="sf-cart-line-price">${formatMoney(product.price * cart[product.id])}</strong>
     </div>`).join('') : `<div class="sf-cart-empty"><h3>Your basket is empty</h3><p>Add something fresh from the shop.</p><button type="button" class="sf-add-btn" id="sf-continue-shopping">Continue shopping</button></div>`;
-  const subtotal = cartSubtotal();
-  const delivery = count ? SF_SETTINGS.deliveryFee : 0;
-  $('#sf-cart-subtotal').textContent = formatMoney(subtotal);
-  $('#sf-cart-delivery').textContent = formatMoney(delivery);
-  $('#sf-cart-total').textContent = formatMoney(subtotal + delivery);
+  const subtotalCents = cartSubtotalCents();
+  const taxCents = shopTaxCents(subtotalCents);
+  const deliveryCents = count ? Math.round(SF_SETTINGS.deliveryFee * 100) : 0;
+  $('#sf-cart-subtotal').textContent = formatMoney(subtotalCents / 100);
+  $('#sf-cart-tax-label').textContent = `Tax (${SF_SETTINGS.taxPercent}%)`;
+  $('#sf-cart-tax').textContent = formatMoney(taxCents / 100);
+  $('#sf-cart-delivery').textContent = formatMoney(deliveryCents / 100);
+  $('#sf-cart-total').textContent = formatMoney((subtotalCents + taxCents + deliveryCents) / 100);
   checkoutButton.disabled = checkoutPending || !count;
 }
 function openCart() {
@@ -196,7 +202,7 @@ document.addEventListener('keydown', event => {
   if (drawer.hidden) return;
   if (event.key === 'Escape') { event.preventDefault(); closeCart(); }
   if (event.key === 'Tab') {
-    const focusable = [...drawer.querySelectorAll('button:not([disabled]), a[href], input, select')];
+    const focusable = [...drawer.querySelectorAll('button:not([disabled]), a[href], input, select, textarea')];
     if (!focusable.length) return;
     const first = focusable[0], last = focusable[focusable.length - 1];
     if (event.shiftKey && document.activeElement === first) { event.preventDefault(); last.focus(); }
@@ -204,25 +210,31 @@ document.addEventListener('keydown', event => {
   }
 });
 
-checkoutButton.addEventListener('click', async () => {
+checkoutForm.addEventListener('submit', async event => {
+  event.preventDefault();
   if (checkoutPending || !cartQuantity()) return;
+  const form = new FormData(checkoutForm);
+  const customerName = form.get('customerName').trim();
+  const phone = form.get('phone').trim();
+  const address = form.get('address').trim();
   const items = products.filter(product => cart[product.id]).map(product => ({
     productId: product.id,
     quantity: cart[product.id]
   }));
-  const cartSnapshot = JSON.stringify(items);
+  const checkoutDetails = { items, customerName, phone, address };
+  const snapshot = JSON.stringify(checkoutDetails);
   checkoutPending = true;
   checkoutButton.disabled = true;
   checkoutStatus.textContent = 'Saving your order…';
 
   try {
-    if (checkoutAttempt?.cartSnapshot !== cartSnapshot) {
-      checkoutAttempt = { cartSnapshot, id: crypto.randomUUID() };
+    if (checkoutAttempt?.snapshot !== snapshot) {
+      checkoutAttempt = { snapshot, id: crypto.randomUUID() };
     }
     const response = await fetch('/api/orders', {
       method: 'POST',
       headers: { 'Content-Type': 'application/json' },
-      body: JSON.stringify({ checkoutId: checkoutAttempt.id, items })
+      body: JSON.stringify({ checkoutId: checkoutAttempt.id, ...checkoutDetails })
     });
     const order = await response.json();
     if (!response.ok) throw new Error(order.error || 'Could not save your order.');
@@ -232,7 +244,9 @@ checkoutButton.addEventListener('click', async () => {
     );
     const message = [
       `Hello Somafish, I would like to confirm order ${order.orderNumber}:`, '', ...lines, '',
+      `Customer: ${customerName}`, `Contact phone: ${phone}`, `Delivery address: ${address}`, '',
       `Subtotal: ${formatMoney(order.subtotal)}`,
+      ...(order.taxPercent == null ? [] : [`Tax (${order.taxPercent}%): ${formatMoney(order.taxAmount)}`]),
       `Delivery: ${formatMoney(order.deliveryFee)}`,
       `TOTAL: ${formatMoney(order.total)}`,
       '', 'Please confirm availability and delivery details.'
@@ -275,6 +289,7 @@ async function loadCatalogue() {
 
 updateCart();
 loadCatalogue();
+if (window.location.hash === '#basket') openCart();
 document.addEventListener('visibilitychange', () => {
   if (!document.hidden) loadCatalogue();
 });

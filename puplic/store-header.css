@@ -1,0 +1,73 @@
+html { scrollbar-gutter: stable; }
+
+body > .top-strip .top-strip__inner {
+  box-sizing: border-box;
+  max-width: 1180px;
+  padding-inline: clamp(16px, 5vw, 72px);
+  font: 400 11px/1.5 Poppins, sans-serif;
+}
+
+.store-header {
+  position: sticky;
+  top: 0;
+  z-index: 1000;
+  background: #fff;
+  border-bottom: 1px solid #dce7ed;
+}
+
+.store-header-inner {
+  box-sizing: border-box;
+  display: flex;
+  align-items: center;
+  gap: 24px;
+  max-width: 1180px;
+  min-height: 76px;
+  margin-inline: auto;
+  padding: 10px clamp(16px, 5vw, 72px);
+}
+
+.store-brand {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  flex: none;
+  color: #102e40;
+  font: 30px/1.2 "Kaushan Script", cursive;
+  white-space: nowrap;
+  text-decoration: none;
+}
+.store-brand img { flex: none; object-fit: contain; border-radius: 6px; }
+.store-nav { display: flex; align-items: center; gap: clamp(12px, 2.2vw, 30px); margin-inline-start: auto; }
+.store-nav a { color: #102e40; font: 500 12px/1.5 Poppins, sans-serif; white-space: nowrap; text-decoration: none; }
+.store-nav a:is(:hover, [aria-current="page"]), .store-brand:hover { color: #11749a; }
+.store-nav-actions { display: flex; align-items: center; gap: 8px; flex: none; }
+.store-nav-action, .store-menu-toggle {
+  position: relative;
+  display: inline-grid;
+  place-items: center;
+  width: 38px;
+  height: 38px;
+  padding: 0;
+  border: 1px solid #dce7ed;
+  border-radius: 50%;
+  background: white;
+  color: #102e40;
+  cursor: pointer;
+}
+.store-nav-action:hover, .store-menu-toggle:hover { background: #edf6fa; }
+.store-nav-action svg { width: 19px; height: 19px; fill: none; stroke: currentColor; stroke-width: 1.6; stroke-linecap: round; stroke-linejoin: round; }
+.store-menu-checkbox, .store-menu-toggle { display: none; }
+.store-header :is(a, button):focus-visible, .store-menu-checkbox:focus-visible + .store-menu-toggle { outline: 2px solid #11749a; outline-offset: 2px; }
+#sf-search-input { scroll-margin-top: 100px; }
+
+@media (max-width: 800px) {
+  .store-header-inner { display: grid; grid-template-columns: minmax(0, 1fr) auto auto; column-gap: 10px; row-gap: 0; }
+  .store-brand { grid-area: 1 / 1; justify-self: start; font-size: clamp(21px, 5.8vw, 30px); }
+  .store-menu-checkbox { display: block; position: absolute; width: 1px; height: 1px; clip-path: inset(50%); }
+  .store-menu-toggle { display: flex; grid-area: 1 / 2; flex-direction: column; justify-content: center; align-items: center; gap: 4px; }
+  .store-menu-toggle span { width: 16px; height: 2px; background: currentColor; }
+  .store-nav-actions { grid-area: 1 / 3; }
+  .store-nav { display: none; grid-area: 2 / 1 / 3 / -1; margin: 8px 0 0; border-top: 1px solid #dce7ed; gap: 0; }
+  .store-menu-checkbox:checked ~ .store-nav { display: flex; flex-direction: column; align-items: stretch; }
+  .store-nav a { padding: 10px 0; }
+}
